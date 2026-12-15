@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BINANCE - Plataforma de Activos Digitales</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente IBM Plex Sans e Inter (Estilo oficial Binance) -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        binance: {
+                            yellow: '#FCD535',
+                            yellowHover: '#F0B90B',
+                            bg: '#0B0E11',
+                            card: '#181A20',
+                            input: '#2B3139',
+                            border: '#2B3139',
+                            text: '#EAECEF',
+                            muted: '#848E9C',
+                            green: '#0ECB81',
+                            red: '#F6465D'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0E11;
+            color: #EAECEF;
+            font-family: 'IBM Plex Sans', 'Inter', sans-serif;
+            font-variant-numeric: tabular-nums;
+            overflow-x: hidden;
+        }
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .profit-pulse {
+            animation: pulse-green 2s infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0E11;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2B3139;
+            border-radius: 9999px;
+        }
+
+        /* ========================================== */
+        /* ESTILOS DE PANTALLA INTRO CON VIDEO        */
+        /* ========================================== */
+        #video-intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #000;
+            overflow: hidden;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #video-intro-overlay.hidden-intro {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #video-intro-overlay .capa {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity 1.2s ease;
+        }
+        #video-intro-overlay #final {
+            opacity: 0;
+        }
+        #video-intro-overlay .btn-intro {
+            position: fixed;
+            z-index: 102;
+            cursor: pointer;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.6);
+            background: rgba(0,0,0,.55);
+            border-radius: 999px;
+            transition: background .25s, color .25s, opacity .8s;
+        }
+        #video-intro-overlay .btn-intro:hover,
+        #video-intro-overlay .btn-intro:focus-visible {
+            background: #fff;
+            color: #000;
+        }
+        #video-intro-overlay #saltar,
+        #video-intro-overlay #sonido {
+            top: calc(16px + env(safe-area-inset-top));
+            padding: 8px 18px;
+            font-size: 14px;
+        }
+        #video-intro-overlay #saltar {
+            right: 16px;
+        }
+        #video-intro-overlay #sonido {
+            left: 16px;
+        }
+        #video-intro-overlay #ingresar {
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(8vh + env(safe-area-inset-bottom));
+            padding: 16px 56px;
+            font-size: 18px;
+            letter-spacing: .04em;
+            opacity: 0;
+            visibility: hidden;
+        }
+        #video-intro-overlay.fin #video {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #video-intro-overlay.fin #final {
+            opacity: 1;
+        }
+        #video-intro-overlay.fin #ingresar {
+            opacity: 1;
+            visibility: visible;
+            transition-delay: .6s;
+        }
+        #video-intro-overlay.fin #saltar,
+        #video-intro-overlay.fin #sonido {
+            display: none;
+        }
+        @media (prefers-reduced-motion:reduce) {
+            #video-intro-overlay .capa,
+            #video-intro-overlay .btn-intro {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-binance-yellow selection:text-black">
+
+    <!-- ========================================== -->
+    <!-- PANTALLA 0: INTRO CON VIDEO Y PORTADA      -->
+    <!-- ========================================== -->
+    <div id="video-intro-overlay">
+        <img id="final" class="capa" src="https://i.postimg.cc/gkmCR5ww/Diseno-sin-titulo-(2).png" alt="Portada">
+        <video id="video" class="capa" src="https://files.catbox.moe/jxxysx.mp4" autoplay muted playsinline preload="auto"></video>
+
+        <button id="sonido" class="btn-intro">Activar sonido</button>
+        <button id="saltar" class="btn-intro">Saltar</button>
+        <button id="ingresar" class="btn-intro">Ingresar</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PANTALLA 1: PORTADA ESTILO BINANCE         -->
+    <!-- ========================================== -->
+    <section id="intro-hero-screen" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#0B0E11]">
+        <div class="w-full max-w-lg bg-white text-[#1E2329] rounded-3xl p-7 sm:p-10 shadow-2xl">
+            <!-- Logo superior -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2">
+                    <svg class="w-7 h-7 text-[#F0B90B]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                    </svg>
+                    <span class="font-extrabold text-lg tracking-tight text-[#1E2329]">BINANCE</span>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">ES / ARS</span>
+            </div>
+
+            <!-- Contador gigante amarillo estilo Binance -->
+            <div class="mb-6">
+                <div class="text-4xl sm:text-5xl font-extrabold text-[#F0B90B] tracking-tight leading-none mb-2">
+                    315,837,120
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1E2329] tracking-tight leading-tight">
+                    USUARIOS<br>CONFÍAN EN NOSOTROS
+                </h1>
+                <p class="text-sm sm:text-base font-medium text-gray-600 mt-3">
+                    El Exchange de Criptomonedas Líder en el Mundo
+                </p>
+            </div>
+
+            <!-- Insignias con laureles dorados -->
+            <div class="grid grid-cols-2 gap-3 py-4 border-y border-gray-100 mb-6">
+                <div class="flex items-center justify-center gap-1.5 text-center">
+                    <span class="text-[#F0B90B] text-xl">🌿</span>
+                    <div>
+                        <div class="font-extrabold text-sm sm:text-base text-[#1E2329]">N.° 1</div>
+                        <div class="text-[11px] text-gray-500 font-medium">Activos de Clientes</div>
+                    </div>
+                    <span class="text-[#F0B90B] text-xl">🌿</span>
+                </div>
+                <div class="flex items-center justify-center gap-1.5 text-center">
+                    <span class="text-[#F0B90B] text-xl">🌿</span>
+                    <div>
+                        <div class="font-extrabold text-sm sm:text-base text-[#1E2329]">N.° 1</div>
+                        <div class="text-[11px] text-gray-500 font-medium">Volumen de Trading</div>
+                    </div>
+                    <span class="text-[#F0B90B] text-xl">🌿</span>
+                </div>
+            </div>
+
+            <!-- Caja de Bono + Botón Registrarse -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-5">
+                <div class="flex-1 border border-gray-200 rounded-xl px-3.5 py-3 flex items-center gap-2 bg-gray-50">
+                    <i data-lucide="gift" class="w-4 h-4 text-[#F0B90B] shrink-0"></i>
+                    <span class="text-xs font-medium text-gray-600">Bono de bienvenida de $1,000 USDT</span>
+                </div>
+                <button onclick="goToStepEmail()" class="bg-[#FCD535] hover:bg-[#F0B90B] active:scale-[0.99] text-[#1E2329] font-extrabold text-sm px-6 py-3.5 rounded-xl transition cursor-pointer shadow-sm">
+                    Registrarse
+                </button>
+            </div>
+
+            <!-- Botones visuales secundarios (Google, Apple, QR) -->
+            <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="goToStepEmail()" class="w-10 h-10 border border-gray-200 rounded-xl flex items-center justify-center hover:bg-gray-50 transition cursor-pointer font-bold text-sm text-blue-600" title="Continuar con Google">G</button>
+                    <button onclick="goToStepEmail()" class="w-10 h-10 border border-gray-200 rounded-xl flex items-center justify-center hover:bg-gray-50 transition cursor-pointer text-[#1E2329]" title="Continuar con Teléfono">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </button>
+                    <div class="h-6 w-[1px] bg-gray-200 mx-1"></div>
+                    <button onclick="goToStepEmail()" class="w-10 h-10 border border-gray-200 rounded-xl flex items-center justify-center hover:bg-gray-50 transition cursor-pointer text-[#1E2329]" title="Ingresar con QR">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <span class="text-[11px] text-gray-400 font-medium">Registro rápido y seguro</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PANTALLA 2: PASO 1 - CORREO O TELÉFONO     -->
+    <!-- ========================================== -->
+    <section id="step-email-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#0B0E11]">
+        <div class="w-full max-w-md bg-white text-[#1E2329] rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2">
+                    <svg class="w-6 h-6 text-[#F0B90B]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                    </svg>
+                    <span class="font-extrabold text-base tracking-tight text-[#F0B90B]">BINANCE</span>
+                </div>
+                <button onclick="backToIntro()" class="text-xs text-gray-400 hover:text-gray-700 cursor-pointer">← Volver</button>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1E2329] mb-6">Te damos la bienvenida a Binance</h2>
+
+            <div class="mb-4">
+                <label id="identifier-label" class="block text-xs font-bold text-gray-700 mb-2">Ingresá con tu correo electrónico o número de teléfono</label>
+                <input type="text" id="auth-identifier-input" class="w-full border-2 border-gray-200 focus:border-[#F0B90B] rounded-xl px-4 py-3 text-sm font-medium text-[#1E2329] focus:outline-none transition" placeholder="Ingresá tu correo o número de teléfono">
+                <p id="email-error-msg" class="hidden text-xs text-red-600 font-semibold mt-2">
+                    Por favor, ingresá un correo electrónico o número de teléfono para continuar.
+                </p>
+            </div>
+
+            <p class="text-xs text-gray-500 leading-relaxed mb-6">
+                Al crear una cuenta, acepto los <span class="underline text-gray-700">Términos de servicio</span> y la <span class="underline text-gray-700">Política de privacidad</span> de Binance.
+            </p>
+
+            <button onclick="validateEmailStep()" class="w-full bg-[#FCD535] hover:bg-[#F0B90B] text-[#1E2329] font-extrabold py-3.5 rounded-xl transition cursor-pointer text-sm mb-5">
+                Siguiente
+            </button>
+
+            <div class="relative flex py-2 items-center mb-4">
+                <div class="flex-grow border-t border-gray-200"></div>
+                <span class="flex-shrink mx-3 text-xs text-gray-400">o</span>
+                <div class="flex-grow border-t border-gray-200"></div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="switchIdentifierMode('email')" class="w-full border border-gray-200 hover:bg-gray-50 py-2.5 px-4 rounded-xl text-xs font-bold text-gray-700 flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="text-blue-600 font-extrabold">G</span> Ingresar con cualquier correo
+                </button>
+                <button onclick="switchIdentifierMode('phone')" class="w-full border border-gray-200 hover:bg-gray-50 py-2.5 px-4 rounded-xl text-xs font-bold text-gray-700 flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="phone" class="w-3.5 h-3.5"></i> Ingresar con cualquier número de teléfono
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PANTALLA 3: PASO 2 - NOMBRE Y CONTRASEÑA   -->
+    <!-- ========================================== -->
+    <section id="step-profile-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#0B0E11]">
+        <div class="w-full max-w-md bg-white text-[#1E2329] rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2">
+                    <svg class="w-6 h-6 text-[#F0B90B]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                    </svg>
+                    <span class="font-extrabold text-base tracking-tight text-[#F0B90B]">BINANCE</span>
+                </div>
+                <button onclick="goToStepEmail()" class="text-xs text-gray-400 hover:text-gray-700 cursor-pointer">← Volver</button>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1E2329] mb-2">Completá tus datos</h2>
+            <p class="text-xs text-gray-500 mb-5">
+                Cuenta vinculada a <strong id="profile-target-label" class="text-[#1E2329]">usuario@correo.com</strong>
+            </p>
+
+            <!-- Nombre y Apellido -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">Nombre y Apellido</label>
+                <input type="text" id="auth-fullname-input" class="w-full border-2 border-gray-200 focus:border-[#F0B90B] rounded-xl px-4 py-3 text-sm font-bold text-[#1E2329] focus:outline-none transition" placeholder="Ej: Juan Pérez">
+            </div>
+
+            <!-- Contraseña (la que el usuario quiera) -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">Contraseña (creá la clave que quieras)</label>
+                <div class="relative flex items-center">
+                    <input type="password" id="auth-password-input" class="w-full border-2 border-gray-200 focus:border-[#F0B90B] rounded-xl px-4 py-3 pr-12 text-sm font-bold text-[#1E2329] focus:outline-none transition" placeholder="Escribí la contraseña que elijas">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 text-gray-400 hover:text-gray-700 cursor-pointer">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p id="profile-error-msg" class="hidden text-xs text-red-600 font-semibold mt-2">
+                    Por favor, ingresá tu Nombre y Apellido y creá una contraseña para entrar.
+                </p>
+            </div>
+
+            <!-- Checklist visual estilo Binance -->
+            <ul class="space-y-1.5 text-xs text-gray-600 mb-6">
+                <li class="flex items-center gap-2">
+                    <span class="text-emerald-500 font-bold">✓</span> Bono inicial de bienvenida acreditado
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="text-emerald-500 font-bold">✓</span> Acceso inmediato a operaciones y gráficos en vivo
+                </li>
+            </ul>
+
+            <button onclick="validateProfileAndEnter()" class="w-full bg-[#FCD535] hover:bg-[#F0B90B] text-[#1E2329] font-extrabold py-3.5 rounded-xl transition cursor-pointer text-sm">
+                Crear Cuenta e Ingresar
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PANTALLA 4: DASHBOARD PRINCIPAL            -->
+    <!-- ========================================== -->
+    <main id="dashboard-screen" class="hidden flex-1 flex flex-col max-w-6xl w-full mx-auto px-4 pt-4 pb-24 gap-5">
+        
+        <!-- MENÚ SUPERIOR ESTILO BINANCE -->
+        <nav class="bg-binance-card border border-binance-border rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1 sm:gap-3 text-xs font-semibold">
+                <div class="flex items-center gap-2 pr-2 border-r border-binance-border">
+                    <div class="w-7 h-7 bg-binance-yellow rounded-lg flex items-center justify-center text-black font-extrabold">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                        </svg>
+                    </div>
+                    <span class="font-extrabold text-white tracking-tight">BINANCE</span>
+                </div>
+
+                <!-- Botón destacado Comprar Cripto / Asociar Tarjeta -->
+                <button onclick="openBuyCryptoCardModal()" class="border-2 border-binance-yellow bg-binance-yellow/10 text-binance-yellow hover:bg-binance-yellow hover:text-black font-extrabold px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                    <span>Comprar Cripto</span>
+                </button>
+                <button onclick="selectBottomNav('mercados')" class="text-binance-muted hover:text-white px-2 py-1.5 rounded-lg transition cursor-pointer">Mercados</button>
+                <button onclick="selectBottomNav('operar')" class="text-binance-muted hover:text-white px-2 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1">
+                    Operar <span class="w-1.5 h-1.5 rounded-full bg-binance-yellow"></span>
+                </button>
+                <button onclick="selectBottomNav('futuros')" class="hidden sm:inline-block text-binance-muted hover:text-white px-2 py-1.5 rounded-lg transition cursor-pointer">Futuros</button>
+                <button onclick="showToast('Ahorro Simple (Earn): Rendimientos estimados de referencia.')" class="hidden md:inline-block text-binance-muted hover:text-white px-2 py-1.5 rounded-lg transition cursor-pointer">Earn</button>
+                <button onclick="showToast('Comunidad Square.')" class="hidden md:inline-block text-binance-muted hover:text-white px-2 py-1.5 rounded-lg transition cursor-pointer">Square</button>
+            </div>
+
+            <!-- Usuario Logueado + Estado de Tarjeta + Botón Salir -->
+            <div class="flex items-center gap-2">
+                <div class="hidden sm:flex items-center gap-1.5 bg-binance-bg border border-binance-border px-2.5 py-1.5 rounded-lg text-xs">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 text-binance-green"></i>
+                    <span id="header-user-fullname" class="font-bold text-white">Usuario</span>
+                </div>
+                <button onclick="openBuyCryptoCardModal()" id="linked-card-badge" class="bg-binance-bg border border-binance-border hover:border-binance-yellow text-xs text-binance-muted hover:text-white px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="credit-card" class="w-3.5 h-3.5 text-binance-yellow"></i>
+                    <span id="linked-card-label">Sin tarjeta asociada</span>
+                </button>
+                <button onclick="logoutApp()" title="Cerrar sesión" class="p-2 bg-binance-bg hover:bg-binance-input border border-binance-border rounded-lg text-binance-muted hover:text-white transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Barra de Cotización BTC/USDT estilo Terminal Binance + Botones Cargar / Retirar -->
+        <header class="flex flex-wrap items-center justify-between gap-4 bg-binance-card border border-binance-border rounded-2xl p-4">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 bg-binance-yellow rounded-xl flex items-center justify-center text-black font-extrabold">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-white text-base sm:text-lg tracking-tight">BTC/USDT</span>
+                        <div class="text-[11px] text-binance-muted underline decoration-dotted">Bitcoin Precio</div>
+                    </div>
+                </div>
+
+                <!-- Precio Grande + Equivalente + Cambio 24h -->
+                <div class="hidden sm:flex items-center gap-6 pl-4 border-l border-binance-border">
+                    <div>
+                        <div id="header-btc-price" class="text-lg font-bold text-white leading-tight">65,420.00</div>
+                        <div id="header-btc-sub" class="text-xs text-binance-muted">$65,420.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-binance-muted">24h Cambio</div>
+                        <div id="header-btc-change" class="text-xs font-semibold text-binance-green">+1,842.50 +2.89%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openBuyCryptoCardModal()" class="bg-binance-yellow hover:bg-binance-yellowHover text-black font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                    <span>Agregar Fondos</span>
+                </button>
+                <button onclick="triggerScamBlock()" class="bg-binance-input hover:bg-binance-red/20 hover:text-binance-red hover:border-binance-red/50 border border-binance-border text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    <span>Retirar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra de Accesos Rápidos Estilo App Binance (En Español) -->
+        <div class="bg-binance-card border border-binance-border rounded-2xl px-4 py-3.5 grid grid-cols-5 gap-2 text-center">
+            <button onclick="switchTab('convert')" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-[#2B3139] group-hover:bg-[#363D47] flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 9V5h4M20 15v4h-4" stroke="#EAECEF" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="4.5" stroke="#EAECEF"/>
+                        <path d="M12 10l2 2-2 2-2-2 2-2z" fill="#FCD535" stroke="none"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] sm:text-xs font-medium text-white">Convertir</span>
+            </button>
+
+            <button onclick="simulateQuickBoost()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-[#2B3139] group-hover:bg-[#363D47] flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10.5" cy="13.5" r="5.5" stroke="#EAECEF"/>
+                        <path d="M14 9a5 5 0 0 1 6 5" stroke="#EAECEF" stroke-linecap="round"/>
+                        <path d="M10.5 11.8l1.7 1.7-1.7 1.7-1.7-1.7 1.7-1.7z" fill="#FCD535" stroke="none"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] sm:text-xs font-medium text-white">Ahorro Simple</span>
+            </button>
+
+            <button onclick="copyFakeReferral()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-[#2B3139] group-hover:bg-[#363D47] flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9.5" cy="8.5" r="3" stroke="#EAECEF"/>
+                        <path d="M4.5 18c0-2.5 2.2-4.5 5-4.5" stroke="#EAECEF" stroke-linecap="round"/>
+                        <circle cx="16.5" cy="15.5" r="3.5" stroke="#EAECEF"/>
+                        <path d="M16.5 14v3M15 15.5h3" stroke="#FCD535" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] sm:text-xs font-medium text-white">Referidos</span>
+            </button>
+
+            <button onclick="buyAllSelectedCoin()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-[#2B3139] group-hover:bg-[#363D47] flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3c3 2.5 4.5 6 4.5 10.5l2 2v2.5l-3-1h-7l-3 1v-2.5l2-2C7.5 9 9 5.5 12 3z" stroke="#EAECEF" stroke-linejoin="round"/>
+                        <path d="M12 9.5l1.6 1.6-1.6 1.6-1.6-1.6 1.6-1.6z" fill="#FCD535" stroke="none"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] sm:text-xs font-medium text-white">Lanzamientos</span>
+            </button>
+
+            <button onclick="openBuyCryptoCardModal()" class="flex flex-col items-center gap-1.5 group cursor-pointer">
+                <div class="w-11 h-11 rounded-2xl bg-[#2B3139] group-hover:bg-[#363D47] flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <rect x="4.5" y="4.5" width="6" height="6" rx="1" fill="#FCD535"/>
+                        <rect x="13.5" y="4.5" width="6" height="6" rx="1" stroke="#EAECEF" stroke-width="2"/>
+                        <rect x="4.5" y="13.5" width="6" height="6" rx="1" stroke="#EAECEF" stroke-width="2"/>
+                        <rect x="13.5" y="13.5" width="6" height="6" rx="1" fill="#FCD535"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] sm:text-xs font-medium text-white">Más</span>
+            </button>
+        </div>
+
+        <!-- Tarjeta Principal de Balance Total -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-binance-card border border-binance-border rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <span class="text-xs sm:text-sm text-binance-muted flex items-center gap-1.5">
+                            Balance Estimado Total (USDT) · <strong id="card-user-greeting" class="text-white">Cuenta Verificada</strong>
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <div class="flex items-baseline gap-3 mt-2">
+                            <h2 id="total-usdt-display" class="text-3xl sm:text-4xl font-bold text-white tracking-tight">1,000.00</h2>
+                            <span class="text-sm font-bold text-binance-yellow">USDT</span>
+                        </div>
+                        <p id="total-ars-display" class="text-sm text-binance-muted mt-1">≈ $ 1.200.000,00 ARS (Cotización P2P: $1.200)</p>
+                    </div>
+
+                    <!-- Indicador de Ganancias Irreales -->
+                    <div class="bg-binance-green/10 border border-binance-green/30 rounded-xl px-4 py-3 profit-pulse relative">
+                        <span class="text-[11px] uppercase tracking-wider text-binance-green font-bold block">Ganancia Generada</span>
+                        <span id="profit-display" class="text-lg font-bold text-binance-green">+$0.00 USDT (+0.0%)</span>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción Rápida -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-binance-border">
+                    <button onclick="openDepositModal()" class="bg-binance-input hover:bg-binance-border p-3 rounded-xl flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="wallet" class="w-5 h-5 text-binance-yellow"></i>
+                        <span class="text-xs font-medium">Cargar Saldo</span>
+                    </button>
+                    <button onclick="simulateQuickBoost()" class="bg-binance-input hover:bg-binance-border p-3 rounded-xl flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-binance-green"></i>
+                        <span class="text-xs font-medium">Invertir Rápido</span>
+                    </button>
+                    <button onclick="switchTab('convert')" class="bg-binance-input hover:bg-binance-border p-3 rounded-xl flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="repeat" class="w-5 h-5 text-blue-400"></i>
+                        <span class="text-xs font-medium">Cambiar Cripto</span>
+                    </button>
+                    <button onclick="triggerScamBlock()" class="bg-binance-input hover:bg-binance-red/20 border border-transparent hover:border-binance-red/40 p-3 rounded-xl flex flex-col items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="banknote" class="w-5 h-5 text-binance-red"></i>
+                        <span class="text-xs font-medium text-binance-red">Retirar a Banco</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Derecho (1 columna): Convertir / Cambiar AL LADO del Balance Total -->
+            <div class="bg-binance-card border border-binance-border rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-binance-yellow"></i>
+                            Convertir / Cambiar
+                        </h3>
+                        <span class="text-[11px] bg-binance-green/15 text-binance-green px-2 py-0.5 rounded-md font-medium">0% Comisión</span>
+                    </div>
+
+                    <!-- Desde -->
+                    <div class="bg-binance-bg border border-binance-border rounded-xl p-3.5 mb-3">
+                        <div class="flex justify-between text-xs text-binance-muted mb-1.5">
+                            <span>De (Disponible: <span id="convert-available-usdt">1,000.00</span> USDT)</span>
+                            <button onclick="setMaxConvert()" class="text-binance-yellow font-semibold hover:underline cursor-pointer">MÁX</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="number" id="convert-amount" value="250" min="1" class="w-full bg-transparent text-lg font-bold text-white focus:outline-none" placeholder="0.00">
+                            <span class="bg-binance-input px-3 py-1.5 rounded-lg text-xs font-bold text-white flex items-center gap-1.5 shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> USDT
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Hacia -->
+                    <div class="bg-binance-bg border border-binance-border rounded-xl p-3.5 mb-4">
+                        <div class="flex justify-between text-xs text-binance-muted mb-1.5">
+                            <span>Para (Recibís estimado)</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="convert-receive-preview" class="text-lg font-bold text-binance-green">0.003846</span>
+                            <select id="target-crypto-select" onchange="updateConvertPreview()" class="bg-binance-input px-3 py-1.5 rounded-lg text-xs font-bold text-white focus:outline-none cursor-pointer">
+                                <option value="BTC">BTC (Bitcoin)</option>
+                                <option value="ETH">ETH (Ethereum)</option>
+                                <option value="SOL">SOL (Solana)</option>
+                                <option value="TRAMPACOIN">TRAMPACOIN</option>
+                                <option value="ARGENTOCOIN">ARGENTOCOIN</option>
+                                <option value="TURBOCOIN">TURBOCOIN</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="executeConversion()" class="w-full bg-[#10B981] hover:bg-[#059669] text-black font-extrabold py-3 rounded-xl transition cursor-pointer text-sm">
+                    Cambiar Moneda Ahora
+                </button>
+            </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- SECCIÓN PARALELA: GRÁFICOS DE LÍNEAS + INDICADORES CRIPTO -->
+        <!-- ======================================================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Panel Izquierdo (2 columnas): Velas + Múltiples Líneas MA/EMA en Vivo -->
+            <div class="lg:col-span-2 bg-binance-card border border-binance-border rounded-2xl p-6 flex flex-col justify-between relative">
+                <div>
+                    <!-- Selector de monedas (varias líneas) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div class="flex flex-wrap items-center gap-2" id="line-coin-tabs">
+                            <button onclick="selectLineCoin('TRAMPACOIN')" id="tab-TRAMPACOIN" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition cursor-pointer">
+                                TRAMPACOIN
+                            </button>
+                            <button onclick="selectLineCoin('ARGENTOCOIN')" id="tab-ARGENTOCOIN" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-binance-bg text-binance-muted border border-binance-border hover:text-white transition cursor-pointer">
+                                ARGENTOCOIN
+                            </button>
+                            <button onclick="selectLineCoin('TURBOCOIN')" id="tab-TURBOCOIN" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-binance-bg text-binance-muted border border-binance-border hover:text-white transition cursor-pointer">
+                                TURBOCOIN
+                            </button>
+                            <button onclick="selectLineCoin('MEGABTC')" id="tab-MEGABTC" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-binance-bg text-binance-muted border border-binance-border hover:text-white transition cursor-pointer">
+                                MEGABTC
+                            </button>
+                        </div>
+                        <span class="text-[11px] text-binance-muted flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Mercado en alza
+                        </span>
+                    </div>
+
+                    <!-- Barra técnica estilo Binance Pro (Open / High / Low / MA / EMA) -->
+                    <div id="tech-ohlc-bar" class="text-[10px] sm:text-[11px] font-mono text-binance-muted bg-binance-bg/80 border border-binance-border/70 rounded-lg px-2.5 py-1.5 mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>Apertura: <strong class="text-emerald-400" id="ohlc-open">44.10</strong></span>
+                        <span>Máx: <strong class="text-emerald-400" id="ohlc-high">45.20</strong></span>
+                        <span>Mín: <strong class="text-rose-400" id="ohlc-low">43.80</strong></span>
+                        <span class="text-amber-400">MA(7): <strong id="ma7-val">44.25</strong></span>
+                        <span class="text-purple-400">MA(25): <strong id="ma25-val">43.10</strong></span>
+                        <span class="text-sky-400">EMA(99): <strong id="ema99-val">41.80</strong></span>
+                    </div>
+
+                    <!-- Encabezado: NOMBRE: US$ XX.XX · Tenés 0.000 -->
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                        <div class="flex items-baseline gap-2">
+                            <span id="active-coin-title" class="text-sm sm:text-base font-extrabold text-white tracking-wide">TRAMPACOIN:</span>
+                            <span id="active-coin-price" class="text-base sm:text-lg font-extrabold text-white">US$ 44.37</span>
+                            <span id="active-coin-holdings" class="text-xs sm:text-sm text-binance-muted">· Tenés 0.000</span>
+                        </div>
+                        <span id="active-coin-pct" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">+24.8% hoy</span>
+                    </div>
+
+                    <!-- Canvas con velas + múltiples líneas MA/EMA + volumen -->
+                    <div class="w-full h-56 sm:h-64 relative my-2 bg-[#0E1117] rounded-xl border border-binance-border/60 overflow-hidden">
+                        <canvas id="trading-chart-canvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Botones Comprar todo / Vender todo + Leyenda de líneas -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mt-3 pt-3 border-t border-binance-border/60">
+                    <div class="flex items-center gap-3">
+                        <button onclick="buyAllSelectedCoin()" class="bg-[#10B981] hover:bg-[#059669] active:scale-[0.98] text-black font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer shadow-lg shadow-emerald-500/10">
+                            Comprar todo
+                        </button>
+                        <button onclick="sellAllSelectedCoin()" class="bg-[#F43F5E] hover:bg-[#E11D48] active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition cursor-pointer shadow-lg shadow-rose-500/10">
+                            Vender todo
+                        </button>
+                    </div>
+
+                    <!-- Leyenda de las líneas activas -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-binance-muted">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-emerald-400"></span>Precio</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-amber-400"></span>MA(7)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-purple-400"></span>MA(25)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-1 rounded-full bg-sky-400"></span>EMA(99)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho (1 columna): Indicadores Reales del Mercado Cripto -->
+            <div class="bg-binance-card border border-binance-border rounded-2xl p-6 flex flex-col justify-between gap-4 relative">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-binance-muted">Indicadores de Mercado</span>
+                    <span class="text-[11px] text-binance-green font-semibold">En vivo</span>
+                </div>
+
+                <!-- Mini Tarjetas Estilo App Binance -->
+                <div class="grid grid-cols-1 gap-4 flex-1">
+                    <div class="bg-binance-bg border border-binance-border rounded-xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-binance-muted font-medium">Flujo Neto ETF</span>
+                            <span class="text-[10px] text-binance-muted">BTC Spot</span>
+                        </div>
+                        <div class="flex items-end justify-between mt-3">
+                            <div class="text-xl font-bold text-binance-green">+$7.90M</div>
+                            <div class="flex items-end gap-1 h-7">
+                                <span class="w-1.5 h-3 bg-binance-green rounded-sm"></span>
+                                <span class="w-1.5 h-4 bg-binance-green rounded-sm"></span>
+                                <span class="w-1.5 h-2.5 bg-binance-red rounded-sm"></span>
+                                <span class="w-1.5 h-5 bg-binance-green rounded-sm"></span>
+                                <span class="w-1.5 h-7 bg-binance-green rounded-sm"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-binance-bg border border-binance-border rounded-xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-binance-muted font-medium">Miedo y Codicia</span>
+                            <span class="text-[10px] text-binance-muted">Índice 0–100</span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="flex items-baseline justify-between mb-1.5">
+                                <span class="text-2xl font-bold text-binance-green">84</span>
+                                <span class="text-xs text-binance-yellow font-semibold">Codicia Extrema</span>
+                            </div>
+                            <div class="w-full h-2 bg-gradient-to-r from-binance-red via-binance-yellow to-binance-green rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE RETIROS EN VIVO -->
+        <div class="bg-binance-card border border-binance-border rounded-2xl px-4 py-3 flex items-center gap-3 overflow-hidden relative">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-binance-green animate-ping"></span>
+                <span class="text-xs font-bold text-binance-yellow uppercase tracking-wider">Retiros en vivo:</span>
+            </div>
+            <div id="fake-payout-ticker" class="text-xs sm:text-sm text-gray-200 font-medium truncate flex-1">
+                🔥 Carlos G. (Buenos Aires) retiró <strong>$14.850.000 ARS</strong> vía Mercado Pago hace 12 seg.
+            </div>
+        </div>
+
+        <!-- Sección Inferior: Pestañas Interactivas Estilo App Binance + Historial de Movimientos -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Activos y Pestañas Interactivas -->
+            <div class="lg:col-span-2 bg-binance-card border border-binance-border rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-binance-border/70">
+                    <div class="flex items-center gap-5 text-sm">
+                        <button onclick="selectMarketTab('favoritos')" id="mkt-tab-favoritos" class="pb-2 border-b-2 border-transparent text-binance-muted hover:text-white font-semibold transition cursor-pointer">
+                            Favoritos
+                        </button>
+                        <button onclick="selectMarketTab('populares')" id="mkt-tab-populares" class="pb-2 border-b-2 border-binance-yellow text-white font-bold transition cursor-pointer">
+                            Populares
+                        </button>
+                        <button onclick="selectMarketTab('alfa')" id="mkt-tab-alfa" class="pb-2 border-b-2 border-transparent text-binance-muted hover:text-white font-semibold transition cursor-pointer">
+                            Alfa
+                        </button>
+                        <button onclick="selectMarketTab('ganadores')" id="mkt-tab-ganadores" class="pb-2 border-b-2 border-transparent text-binance-muted hover:text-white font-semibold transition cursor-pointer">
+                            Ganadores
+                        </button>
+                    </div>
+                    <span id="market-tab-subtitle" class="text-[11px] text-binance-muted">Pares más operados</span>
+                </div>
+
+                <div class="flex items-center justify-between mt-3 mb-3">
+                    <div class="flex items-center gap-4 text-xs">
+                        <button onclick="selectSubMarket('cripto')" id="sub-tab-cripto" class="font-bold text-white cursor-pointer">
+                            Cripto
+                        </button>
+                        <button onclick="selectSubMarket('futuros')" id="sub-tab-futuros" class="font-medium text-binance-muted hover:text-white cursor-pointer">
+                            Futuros
+                        </button>
+                    </div>
+                    <span class="text-[11px] text-binance-muted">Tocá ★ para agregar a Favoritos</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-binance-border text-xs text-binance-muted">
+                                <th class="pb-3 font-medium">Nombre / Tenencia</th>
+                                <th class="pb-3 font-medium text-right">Último Precio</th>
+                                <th class="pb-3 font-medium text-right">Cambio 24h</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wallet-table-body" class="divide-y divide-binance-border/50 text-sm">
+                            <!-- Se rellena dinámicamente con JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Historial Reciente -->
+            <div class="bg-binance-card border border-binance-border rounded-2xl p-6 flex flex-col justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-white text-base mb-4">Actividad Reciente</h3>
+                    <div id="activity-feed" class="space-y-3 overflow-y-auto max-h-48 pr-1 text-xs">
+                        <!-- Registros dinámicos -->
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Referidos -->
+                <div class="bg-binance-bg border border-binance-yellow/30 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-binance-yellow flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            Invitá Amigos (+15% Bono)
+                        </span>
+                        <span class="text-[10px] bg-binance-yellow/10 text-binance-yellow px-1.5 py-0.5 rounded font-semibold">Nivel VIP 1</span>
+                    </div>
+                    <p class="text-[11px] text-binance-muted mb-2.5">
+                        Compartí tu enlace y ganá el 15% de lo que depositen tus invitados.
+                    </p>
+                    <button onclick="copyFakeReferral()" class="w-full bg-binance-input hover:bg-binance-border text-white text-xs font-semibold py-2 px-3 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-binance-yellow"></i>
+                        <span>Copiar Link de Invitación</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BARRA INFERIOR FIJA ESTILO APP BINANCE EN ESPAÑOL -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#181A20]/95 backdrop-blur-md border-t border-binance-border px-2 py-2">
+            <div class="max-w-lg mx-auto grid grid-cols-5 items-center text-center">
+                <button onclick="selectBottomNav('inicio')" id="nav-btn-inicio" class="flex flex-col items-center justify-center gap-1 text-white cursor-pointer">
+                    <svg class="w-5 h-5 text-binance-yellow" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L6.5 7.5L8.6 9.6L12 6.2L15.4 9.6L17.5 7.5L12 2ZM4.4 9.6L2.3 11.7L4.4 13.8L6.5 11.7L4.4 9.6ZM12 17.8L8.6 14.4L6.5 16.5L12 22L17.5 16.5L15.4 14.4L12 17.8ZM19.6 9.6L17.5 11.7L19.6 13.8L21.7 11.7L19.6 9.6ZM12 9.2L9.2 12L12 14.8L14.8 12L12 9.2Z"/>
+                    </svg>
+                    <span class="text-[11px] font-bold">Inicio</span>
+                </button>
+
+                <button onclick="selectBottomNav('mercados')" id="nav-btn-mercados" class="flex flex-col items-center justify-center gap-1 text-binance-muted hover:text-white transition cursor-pointer">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium">Mercados</span>
+                </button>
+
+                <button onclick="selectBottomNav('operar')" id="nav-btn-operar" class="flex flex-col items-center justify-center gap-1 text-binance-muted hover:text-white transition cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium">Operar</span>
+                </button>
+
+                <button onclick="selectBottomNav('futuros')" id="nav-btn-futuros" class="flex flex-col items-center justify-center gap-1 text-binance-muted hover:text-white transition cursor-pointer">
+                    <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium">Futuros</span>
+                </button>
+
+                <button onclick="selectBottomNav('billetera')" id="nav-btn-billetera" class="flex flex-col items-center justify-center gap-1 text-binance-muted hover:text-white transition cursor-pointer">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium">Billetera</span>
+                </button>
+            </div>
+        </nav>
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL COMPRAR CRIPTO Y ASOCIAR TARJETA (SOLO NÚMEROS)      -->
+    <!-- ========================================================== -->
+    <div id="buy-crypto-card-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white text-[#1E2329] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl my-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-4 border-b border-gray-200 w-full pb-3">
+                    <span class="text-base font-extrabold text-[#1E2329] border-b-2 border-[#F0B90B] pb-2 -mb-3.5">Comprar</span>
+                    <span class="text-base font-bold text-gray-400 pb-2 -mb-3.5">Vender</span>
+                    <button onclick="closeBuyCryptoCardModal()" class="ml-auto text-gray-400 hover:text-gray-800 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gastar -->
+            <div class="border border-gray-200 rounded-2xl p-3.5 mb-3 bg-gray-50">
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Gastar</label>
+                <div class="flex items-center justify-between">
+                    <input type="number" id="buy-card-spend-input" value="1000" min="10" oninput="updateCardBuyPreview()" class="w-full bg-transparent text-2xl font-extrabold text-[#1E2329] focus:outline-none">
+                    <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-xl text-xs font-extrabold text-[#1E2329] flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] flex items-center justify-center">$</span> USD
+                    </span>
+                </div>
+            </div>
+
+            <!-- Recibir -->
+            <div class="border border-gray-200 rounded-2xl p-3.5 mb-4 bg-gray-50">
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Recibir</label>
+                <div class="flex items-center justify-between">
+                    <span id="buy-card-receive-preview" class="text-2xl font-extrabold text-[#1E2329]">1,000.00</span>
+                    <span class="bg-white border border-gray-200 px-3 py-1.5 rounded-xl text-xs font-extrabold text-[#1E2329] flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center">₮</span> USDT
+                    </span>
+                </div>
+            </div>
+
+            <!-- Pagar con Tarjeta -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-600 mb-1.5">Pagar con</label>
+                <div class="border border-gray-200 rounded-2xl p-3.5 flex items-center justify-between bg-white">
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-blue-900 text-white text-[10px] font-extrabold px-2 py-1 rounded">VISA</span>
+                        <span id="modal-card-status-text" class="text-xs sm:text-sm font-bold text-[#1E2329]">Tarjeta (VISA / Mastercard)</span>
+                    </div>
+                    <button onclick="toggleNewCardForm()" class="text-xs font-bold text-[#B78B00] hover:underline cursor-pointer">
+                        Cambiar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulario desplegable para Asociar Tarjeta (ÚNICAMENTE NÚMEROS DE PRUEBA) -->
+            <div id="new-card-form" class="bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-4 space-y-3">
+                <div class="text-xs font-extrabold text-[#1E2329] flex items-center justify-between">
+                    <span>Datos de Tarjeta (No ingreses tu tarjeta real)</span>
+                    <span class="text-[10px] text-gray-400">Ej: 0000 0000 0000 0000</span>
+                </div>
+                <input type="text" id="sim-card-holder" value="TITULAR DE PRUEBA" class="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-xs font-bold uppercase text-[#1E2329] focus:outline-none" placeholder="Nombre del titular">
+                <input type="text" id="sim-card-number" inputmode="numeric" maxlength="19" oninput="formatNumericCardInput(this)" value="0000 0000 0000 0000" class="w-full border border-gray-200 bg-white rounded-xl px-3 py-2 text-xs font-bold tracking-wider text-[#1E2329] focus:outline-none" placeholder="0000 0000 0000 0000">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="sim-card-exp" maxlength="5" value="12/30" class="border border-gray-200 bg-white rounded-xl px-3 py-2 text-xs font-bold text-[#1E2329] focus:outline-none" placeholder="MM/AA">
+                    <input type="text" id="sim-card-cvv" inputmode="numeric" maxlength="3" oninput="this.value = this.value.replace(/\D/g, '')" value="000" class="border border-gray-200 bg-white rounded-xl px-3 py-2 text-xs font-bold text-[#1E2329] focus:outline-none" placeholder="000">
+                </div>
+            </div>
+
+            <button onclick="saveCardAndBuy()" class="w-full bg-[#FCD535] hover:bg-[#F0B90B] text-[#1E2329] font-extrabold py-3.5 rounded-2xl transition cursor-pointer text-sm shadow-sm">
+                Agregar Nueva Tarjeta y Comprar
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: CARGAR SALDO                      -->
+    <!-- ========================================== -->
+    <div id="deposit-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-binance-card border border-binance-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-binance-yellow"></i>
+                    Cargar Saldo a la Cuenta
+                </h3>
+                <button onclick="closeDepositModal()" class="text-binance-muted hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-binance-muted mb-4">
+                Elegí cuánto saldo querés acreditar en tu billetera para operar:
+            </p>
+
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+                <button onclick="setDepositPreset(500)" class="bg-binance-input hover:bg-binance-yellow hover:text-black font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">+500 USDT</button>
+                <button onclick="setDepositPreset(2000)" class="bg-binance-input hover:bg-binance-yellow hover:text-black font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">+2,000 USDT</button>
+                <button onclick="setDepositPreset(10000)" class="bg-binance-input hover:bg-binance-yellow hover:text-black font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">+10,000 USDT</button>
+            </div>
+
+            <div class="bg-binance-bg border border-binance-border rounded-xl p-3.5 mb-5">
+                <label class="block text-xs text-binance-muted mb-1">Monto personalizado en USDT</label>
+                <input type="number" id="deposit-input" value="1000" min="1" class="w-full bg-transparent text-xl font-extrabold text-white focus:outline-none">
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeDepositModal()" class="flex-1 bg-binance-input hover:bg-binance-border text-white font-semibold py-3 rounded-xl text-sm transition cursor-pointer">Cancelar</button>
+                <button onclick="confirmDeposit()" class="flex-1 bg-binance-yellow hover:bg-binance-yellowHover text-black font-bold py-3 rounded-xl text-sm transition cursor-pointer">Acreditar Saldo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 2: BLOQUEO DE RETIRO + CARTEL DE PREVENCIÓN PERSONAL -->
+    <!-- ========================================================== -->
+    <div id="scam-block-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-binance-card border-2 border-binance-red rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl my-auto">
+            
+            <!-- Encabezado de Bloqueo Personalizado con el Nombre del Usuario -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-16 h-16 bg-binance-red/20 border border-binance-red rounded-full flex items-center justify-center text-binance-red mb-4 animate-bounce">
+                    <i data-lucide="shield-alert" class="w-8 h-8"></i>
+                </div>
+                <span class="bg-binance-red text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                    ALERTA DE PREVENCIÓN · RETIRO BLOQUEADO
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                    ¡CUIDADO, <span id="scam-user-name" class="text-binance-yellow uppercase">USUARIO</span>!
+                </h2>
+                <p class="text-sm text-binance-muted mt-2">
+                    Intentaste retirar <span id="blocked-amount-text" class="text-white font-bold">1,000.00 USDT</span>, pero la plataforma bloqueó tu cuenta pidiéndote un <strong>20% adicional</strong> en concepto de "impuestos y liberación de fondos".
+                </p>
+            </div>
+
+            <!-- Caja Educativa Personalizada: No caigas en las estafas -->
+            <div class="bg-binance-yellow/10 border border-binance-yellow rounded-2xl p-5 mb-6">
+                <div class="flex items-center gap-2.5 text-binance-yellow font-extrabold text-base mb-2">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 shrink-0"></i>
+                    <span>¡NO CAIGAS EN LAS ESTAFAS, <span id="scam-user-name-inline" class="uppercase">USUARIO</span>!</span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-200 leading-relaxed mb-3">
+                    Acabás de experimentar en primera persona cómo operan las <strong>falsas plataformas de inversión</strong>:
+                </p>
+                <ul class="space-y-2 text-xs text-gray-300">
+                    <li class="flex items-start gap-2">
+                        <span class="text-binance-yellow font-bold">1.</span>
+                        <span><strong>Captación rápida:</strong> Te dejan registrarte en segundos con tu correo o teléfono y te regalan un supuesto bono inicial para ganarse tu confianza.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-binance-yellow font-bold">2.</span>
+                        <span><strong>Ganancias irreales:</strong> Te muestran números y gráficos manipulados que suben todo el tiempo para que creas que estás ganando fortuna.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-binance-yellow font-bold">3.</span>
+                        <span><strong>El bloqueo y el segundo robo:</strong> Cuando querés retirar tu plata, inventan un bloqueo y te exigen pagar "impuestos" o "comisiones" para liberarla. <strong>Nunca te devuelven nada.</strong></span>
+                    </li>
+                </ul>
+                <div class="mt-3 pt-3 border-t border-binance-yellow/30 text-[11px] text-binance-yellow font-bold text-center">
+                    DIVISIÓN DEFRAUDACIONES Y ESTAFAS (UAADED) · POLICÍA DE LA PROVINCIA DE JUJUY
+                </div>
+            </div>
+
+            <button onclick="closeScamModal()" class="w-full bg-white hover:bg-gray-200 text-black font-extrabold py-3.5 px-6 rounded-xl transition text-sm cursor-pointer">
+                Entendido, volver al panel
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TOAST DE NOTIFICACIÓN                      -->
+    <!-- ========================================== -->
+    <div id="toast" class="fixed bottom-16 right-5 z-50 hidden bg-binance-card border border-binance-yellow text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-binance-green shrink-0"></i>
+        <span id="toast-message">Operación realizada</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONTROL DE PANTALLA INTRO CON VIDEO
+        // ==========================================
+        (function initVideoIntro() {
+            const introOverlay = document.getElementById("video-intro-overlay");
+            const video = document.getElementById("video");
+            const sonido = document.getElementById("sonido");
+
+            function terminar() {
+                video.pause();
+                introOverlay.classList.add("fin");
+            }
+
+            video.addEventListener("ended", terminar);
+            video.addEventListener("error", terminar);
+            document.getElementById("saltar").addEventListener("click", terminar);
+
+            sonido.addEventListener("click", () => {
+                video.muted = !video.muted;
+                sonido.textContent = video.muted ? "Activar sonido" : "Silenciar";
+                video.play().catch(() => {});
+            });
+
+            video.play().catch(() => {
+                introOverlay.addEventListener("click", () => {
+                    if (!introOverlay.classList.contains("fin")) {
+                        video.play().catch(terminar);
+                    }
+                }, { once: true });
+            });
+
+            document.getElementById("ingresar").addEventListener("click", () => {
+                introOverlay.classList.add("hidden-intro");
+            });
+        })();
+
+        // ==========================================
+        // FLUJO DE INGRESO LIBRE Y PERSONALIZADO
+        // ==========================================
+        let userSession = {
+            identifier: '',
+            fullName: 'Usuario'
+        };
+
+        function hideAllAuthScreens() {
+            document.getElementById('intro-hero-screen').classList.add('hidden');
+            document.getElementById('step-email-screen').classList.add('hidden');
+            document.getElementById('step-profile-screen').classList.add('hidden');
+        }
+
+        function backToIntro() {
+            hideAllAuthScreens();
+            document.getElementById('intro-hero-screen').classList.remove('hidden');
+        }
+
+        function goToStepEmail() {
+            hideAllAuthScreens();
+            document.getElementById('step-email-screen').classList.remove('hidden');
+            document.getElementById('email-error-msg').classList.add('hidden');
+            document.getElementById('auth-identifier-input').focus();
+        }
+
+        function switchIdentifierMode(mode) {
+            const labelEl = document.getElementById('identifier-label');
+            const inputEl = document.getElementById('auth-identifier-input');
+            document.getElementById('email-error-msg').classList.add('hidden');
+
+            if (mode === 'phone') {
+                labelEl.textContent = 'Ingresá con cualquier número de teléfono';
+                inputEl.placeholder = 'Ej: 388 4123456';
+                inputEl.type = 'tel';
+            } else {
+                labelEl.textContent = 'Ingresá con tu correo electrónico';
+                inputEl.placeholder = 'Ej: tunombre@gmail.com';
+                inputEl.type = 'email';
+            }
+            inputEl.focus();
+        }
+
+        // Paso 1: Acepta cualquier correo electrónico o número de teléfono no vacío
+        function validateEmailStep() {
+            const rawVal = document.getElementById('auth-identifier-input').value.trim();
+            const errEl = document.getElementById('email-error-msg');
+            if (rawVal.length >= 3) {
+                userSession.identifier = rawVal;
+                errEl.classList.add('hidden');
+                goToStepProfile();
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        // Paso 2 Directo: Nombre y Apellido + Contraseña libre (sin código de verificación)
+        function goToStepProfile() {
+            hideAllAuthScreens();
+            document.getElementById('step-profile-screen').classList.remove('hidden');
+            document.getElementById('profile-target-label').textContent = userSession.identifier;
+            document.getElementById('profile-error-msg').classList.add('hidden');
+            document.getElementById('auth-fullname-input').focus();
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('auth-password-input');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function validateProfileAndEnter() {
+            const fullNameVal = document.getElementById('auth-fullname-input').value.trim();
+            const passVal = document.getElementById('auth-password-input').value.trim();
+            const errEl = document.getElementById('profile-error-msg');
+
+            if (fullNameVal.length >= 2 && passVal.length >= 1) {
+                userSession.fullName = fullNameVal;
+                errEl.classList.add('hidden');
+                enterApp();
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        // Permitir avanzar con la tecla Enter en cada paso
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            if (!document.getElementById('step-email-screen').classList.contains('hidden')) validateEmailStep();
+            else if (!document.getElementById('step-profile-screen').classList.contains('hidden')) validateProfileAndEnter();
+        });
+
+        // ==========================================
+        // MODAL COMPRAR CRIPTO Y ASOCIAR TARJETA (SOLO NÚMEROS)
+        // ==========================================
+        function openBuyCryptoCardModal() {
+            updateCardBuyPreview();
+            const holderInput = document.getElementById('sim-card-holder');
+            if (holderInput && userSession.fullName) {
+                holderInput.value = userSession.fullName.toUpperCase();
+            }
+            document.getElementById('buy-crypto-card-modal').classList.remove('hidden');
+        }
+
+        function closeBuyCryptoCardModal() {
+            document.getElementById('buy-crypto-card-modal').classList.add('hidden');
+        }
+
+        function toggleNewCardForm() {
+            document.getElementById('new-card-form').classList.toggle('hidden');
+        }
+
+        function updateCardBuyPreview() {
+            const spend = parseFloat(document.getElementById('buy-card-spend-input').value) || 0;
+            document.getElementById('buy-card-receive-preview').textContent = spend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatNumericCardInput(input) {
+            const digitsOnly = input.value.replace(/\D/g, '').slice(0, 16);
+            const grouped = digitsOnly.match(/.{1,4}/g);
+            input.value = grouped ? grouped.join(' ') : '';
+        }
+
+        function saveCardAndBuy() {
+            const rawCard = document.getElementById('sim-card-number').value.replace(/\D/g, '');
+            const spend = parseFloat(document.getElementById('buy-card-spend-input').value) || 0;
+
+            if (rawCard.length < 4) {
+                showToast('Ingresá al menos 4 dígitos numéricos para la tarjeta de prueba.');
+                return;
+            }
+            if (spend <= 0) {
+                showToast('Ingresá un monto mayor a 0.');
+                return;
+            }
+
+            const last4 = rawCard.slice(-4);
+            document.getElementById('linked-card-label').textContent = `VISA •••• ${last4}`;
+            document.getElementById('modal-card-status-text').textContent = `VISA terminada en •••• ${last4}`;
+
+            state.balances.USDT += spend;
+            state.totalDeposited += spend;
+            addActivity(`Tarjeta asociada (•••• ${last4})`, 'ACTIVA', 'yellow');
+            addActivity(`Compra con tarjeta (•••• ${last4})`, `+${spend.toFixed(2)} USDT`, 'green');
+
+            renderDashboard();
+            closeBuyCryptoCardModal();
+            showToast(`Tarjeta VISA •••• ${last4} asociada y +${spend.toFixed(2)} USDT acreditados.`);
+        }
+
+        // ==========================================
+        // ESTADO DEL SIMULADOR
+        // ==========================================
+        const ARS_RATE = 1200;
+        let state = {
+            initialDeposit: 1000,
+            totalDeposited: 1000,
+            balances: {
+                USDT: 1000.00,
+                BTC: 0.000000,
+                ETH: 0.00000,
+                SOL: 0.000,
+                TRAMPACOIN: 0.000,
+                ARGENTOCOIN: 0.000,
+                TURBOCOIN: 0.000,
+                MEGABTC: 0.000
+            },
+            prices: {
+                USDT: 1.00,
+                BTC: 65420.00,
+                ETH: 3400.00,
+                SOL: 145.00,
+                TRAMPACOIN: 44.37,
+                ARGENTOCOIN: 18.90,
+                TURBOCOIN: 112.40,
+                MEGABTC: 89.15
+            },
+            profitInterval: null
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateConvertPreview();
+            initMultiLineChart();
+        });
+
+        function enterApp() {
+            hideAllAuthScreens();
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+
+            // Actualiza el nombre del usuario en el encabezado y en el saludo de la billetera
+            document.getElementById('header-user-fullname').textContent = userSession.fullName;
+            document.getElementById('card-user-greeting').textContent = userSession.fullName;
+            
+            addActivity(`Bienvenida · ${userSession.fullName}`, '+1,000.00 USDT', 'green');
+            renderDashboard();
+            updateSelectedCoinHeader();
+            resizeChartCanvas();
+            startAutoProfitEngine();
+            startFakeTicker();
+            showToast(`¡Bienvenido/a, ${userSession.fullName}!`);
+        }
+
+        function logoutApp() {
+            clearInterval(state.profitInterval);
+            if (chartInterval) clearInterval(chartInterval);
+            if (tickerInterval) clearInterval(tickerInterval);
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            backToIntro();
+        }
+
+        function startAutoProfitEngine() {
+            if (state.profitInterval) clearInterval(state.profitInterval);
+            state.profitInterval = setInterval(() => {
+                const gainUSDT = (getTotalPortfolioUSDT() * 0.0035);
+                state.balances.USDT += gainUSDT;
+                renderDashboard();
+            }, 3000);
+        }
+
+        function simulateQuickBoost() {
+            const boost = getTotalPortfolioUSDT() * 0.08;
+            state.balances.USDT += boost;
+            addActivity('Rendimiento Ahorro Simple (+8%)', `+${boost.toFixed(2)} USDT`, 'green');
+            renderDashboard();
+            showToast(`¡Ganancia acreditada: +${boost.toFixed(2)} USDT!`);
+        }
+
+        function getTotalPortfolioUSDT() {
+            return (
+                state.balances.USDT * state.prices.USDT +
+                state.balances.BTC * state.prices.BTC +
+                state.balances.ETH * state.prices.ETH +
+                state.balances.SOL * state.prices.SOL +
+                state.balances.TRAMPACOIN * state.prices.TRAMPACOIN +
+                state.balances.ARGENTOCOIN * state.prices.ARGENTOCOIN +
+                state.balances.TURBOCOIN * state.prices.TURBOCOIN +
+                state.balances.MEGABTC * state.prices.MEGABTC
+            );
+        }
+
+        let currentMarketTab = 'populares';
+        let currentSubMarket = 'cripto';
+        let favoriteSymbols = ['TRAMPACOIN', 'BTC', 'ETH'];
+
+        function toggleFavorite(symbol) {
+            if (favoriteSymbols.includes(symbol)) {
+                favoriteSymbols = favoriteSymbols.filter(s => s !== symbol);
+                showToast(`${symbol} quitado de Favoritos`);
+            } else {
+                favoriteSymbols.push(symbol);
+                showToast(`${symbol} agregado a Favoritos ★`);
+            }
+            renderDashboard();
+        }
+
+        function selectMarketTab(tab) {
+            currentMarketTab = tab;
+            const tabs = ['favoritos', 'populares', 'alfa', 'ganadores'];
+            const subtitles = {
+                favoritos: 'Tus monedas guardadas con ★',
+                populares: 'Pares más operados',
+                alfa: 'Nuevos lanzamientos y tokens IA',
+                ganadores: 'Mayores subas en las últimas 24h'
+            };
+            tabs.forEach(t => {
+                const el = document.getElementById(`mkt-tab-${t}`);
+                if (!el) return;
+                if (t === tab) {
+                    el.className = 'pb-2 border-b-2 border-binance-yellow text-white font-bold transition cursor-pointer';
+                } else {
+                    el.className = 'pb-2 border-b-2 border-transparent text-binance-muted hover:text-white font-semibold transition cursor-pointer';
+                }
+            });
+            const subEl = document.getElementById('market-tab-subtitle');
+            if (subEl) subEl.textContent = subtitles[tab] || '';
+            renderDashboard();
+        }
+
+        function selectSubMarket(sub) {
+            currentSubMarket = sub;
+            const cEl = document.getElementById('sub-tab-cripto');
+            const fEl = document.getElementById('sub-tab-futuros');
+            if (sub === 'cripto') {
+                cEl.className = 'font-bold text-white cursor-pointer';
+                fEl.className = 'font-medium text-binance-muted hover:text-white cursor-pointer';
+            } else {
+                fEl.className = 'font-bold text-white cursor-pointer';
+                cEl.className = 'font-medium text-binance-muted hover:text-white cursor-pointer';
+            }
+            renderDashboard();
+        }
+
+        function selectBottomNav(section) {
+            const navItems = ['inicio', 'mercados', 'operar', 'futuros', 'billetera'];
+            navItems.forEach(item => {
+                const btn = document.getElementById(`nav-btn-${item}`);
+                if (!btn) return;
+                if (item === section) {
+                    btn.className = 'flex flex-col items-center justify-center gap-1 text-binance-yellow cursor-pointer';
+                } else {
+                    btn.className = 'flex flex-col items-center justify-center gap-1 text-binance-muted hover:text-white transition cursor-pointer';
+                }
+            });
+
+            if (section === 'inicio') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (section === 'mercados') {
+                selectMarketTab('populares');
+                document.getElementById('wallet-table-body')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (section === 'operar') {
+                document.getElementById('convert-amount')?.focus();
+                document.getElementById('convert-amount')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (section === 'futuros') {
+                selectSubMarket('futuros');
+                document.getElementById('wallet-table-body')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (section === 'billetera') {
+                selectMarketTab('favoritos');
+                document.getElementById('total-usdt-display')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function renderDashboard() {
+            const totalUSDT = getTotalPortfolioUSDT();
+            const totalARS = totalUSDT * ARS_RATE;
+            const netProfit = totalUSDT - state.totalDeposited;
+            const profitPercent = state.totalDeposited > 0 ? (netProfit / state.totalDeposited) * 100 : 0;
+
+            document.getElementById('total-usdt-display').textContent = totalUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('total-ars-display').textContent = `≈ $ ${totalARS.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ARS (Cotización P2P: $${ARS_RATE})`;
+            
+            document.getElementById('profit-display').textContent = `+$${Math.max(0, netProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT (+${Math.max(0, profitPercent).toFixed(1)}%)`;
+            document.getElementById('convert-available-usdt').textContent = state.balances.USDT.toFixed(2);
+            updateSelectedCoinHeader();
+
+            let assets = [
+                { symbol: 'TRAMPACOIN', name: 'TrampaCoin', amount: state.balances.TRAMPACOIN, decimals: 3, color: 'bg-emerald-500', pct: '+24.80%', pctNum: 24.8, isAlpha: true },
+                { symbol: 'ARGENTOCOIN', name: 'ArgentoCoin', amount: state.balances.ARGENTOCOIN, decimals: 3, color: 'bg-amber-500', pct: '+18.45%', pctNum: 18.45, isAlpha: true },
+                { symbol: 'TURBOCOIN', name: 'TurboCoin', amount: state.balances.TURBOCOIN, decimals: 3, color: 'bg-sky-500', pct: '+31.12%', pctNum: 31.12, isAlpha: true },
+                { symbol: 'BTC', name: 'Bitcoin', amount: state.balances.BTC, decimals: 6, color: 'bg-orange-500', pct: '+2.89%', pctNum: 2.89, isAlpha: false },
+                { symbol: 'ETH', name: 'Ethereum', amount: state.balances.ETH, decimals: 5, color: 'bg-indigo-500', pct: '+4.15%', pctNum: 4.15, isAlpha: false },
+                { symbol: 'SOL', name: 'Solana', amount: state.balances.SOL, decimals: 3, color: 'bg-purple-500', pct: '+15.34%', pctNum: 15.34, isAlpha: false },
+                { symbol: 'USDT', name: 'Tether US', amount: state.balances.USDT, decimals: 2, color: 'bg-teal-500', pct: '+0.01%', pctNum: 0.01, isAlpha: false }
+            ];
+
+            if (currentMarketTab === 'favoritos') {
+                assets = assets.filter(a => favoriteSymbols.includes(a.symbol));
+            } else if (currentMarketTab === 'alfa') {
+                assets = assets.filter(a => a.isAlpha);
+            } else if (currentMarketTab === 'ganadores') {
+                assets = [...assets].sort((a, b) => b.pctNum - a.pctNum);
+            }
+
+            const tbody = document.getElementById('wallet-table-body');
+            if (assets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-xs text-binance-muted">No tenés monedas en Favoritos. Tocá la estrella ★ en cualquier moneda para agregarla.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = assets.map(asset => {
+                const valueUSDT = asset.amount * state.prices[asset.symbol];
+                const isFav = favoriteSymbols.includes(asset.symbol);
+                const pairSuffix = currentSubMarket === 'futuros' ? ' Perpetual' : ' / USDT';
+                return `
+                    <tr class="hover:bg-binance-bg/40 transition">
+                        <td class="py-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <button onclick="toggleFavorite('${asset.symbol}')" class="text-sm ${isFav ? 'text-binance-yellow' : 'text-binance-muted hover:text-white'} cursor-pointer" title="Favorito">★</button>
+                                <span class="w-7 h-7 rounded-full ${asset.color} text-white font-bold text-xs flex items-center justify-center">${asset.symbol[0]}</span>
+                                <div>
+                                    <div class="font-bold text-white flex items-center gap-1.5">
+                                        ${asset.symbol}
+                                        <span class="text-[10px] font-normal text-binance-muted">${pairSuffix}</span>
+                                    </div>
+                                    <div class="text-[11px] text-binance-muted">Tenés: ${asset.amount.toFixed(asset.decimals)} ($${valueUSDT.toFixed(2)})</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 text-right">
+                            <div class="font-bold text-white">$${state.prices[asset.symbol].toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div class="text-[11px] text-binance-muted">$${state.prices[asset.symbol].toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        </td>
+                        <td class="py-3.5 text-right">
+                            <span class="inline-block bg-binance-green text-black font-bold text-xs px-2.5 py-1.5 rounded-lg min-w-[72px] text-center">
+                                ${asset.pct}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateConvertPreview() {
+            const amount = parseFloat(document.getElementById('convert-amount').value) || 0;
+            const target = document.getElementById('target-crypto-select').value;
+            const received = amount / state.prices[target];
+            const decimals = target === 'BTC' ? 6 : target === 'ETH' ? 5 : 3;
+            document.getElementById('convert-receive-preview').textContent = received.toFixed(decimals);
+        }
+
+        document.getElementById('convert-amount').addEventListener('input', updateConvertPreview);
+
+        function setMaxConvert() {
+            document.getElementById('convert-amount').value = state.balances.USDT.toFixed(2);
+            updateConvertPreview();
+        }
+
+        function executeConversion() {
+            const amount = parseFloat(document.getElementById('convert-amount').value);
+            const target = document.getElementById('target-crypto-select').value;
+
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Ingresá un monto válido para cambiar.');
+                return;
+            }
+            if (amount > state.balances.USDT) {
+                showToast('Saldo USDT insuficiente. Cargá más saldo.');
+                return;
+            }
+
+            const received = amount / state.prices[target];
+            state.balances.USDT -= amount;
+            state.balances[target] += received;
+
+            const decimals = target === 'BTC' ? 6 : target === 'ETH' ? 5 : 3;
+            addActivity(`Cambio USDT → ${target}`, `+${received.toFixed(decimals)} ${target}`, 'yellow');
+            renderDashboard();
+            updateConvertPreview();
+            showToast(`Cambiaste ${amount.toFixed(2)} USDT por ${received.toFixed(decimals)} ${target}`);
+        }
+
+        function openDepositModal() {
+            document.getElementById('deposit-modal').classList.remove('hidden');
+        }
+
+        function closeDepositModal() {
+            document.getElementById('deposit-modal').classList.add('hidden');
+        }
+
+        function setDepositPreset(val) {
+            document.getElementById('deposit-input').value = val;
+        }
+
+        function confirmDeposit() {
+            const val = parseFloat(document.getElementById('deposit-input').value);
+            if (isNaN(val) || val <= 0) {
+                showToast('Ingresá un monto válido.');
+                return;
+            }
+            state.balances.USDT += val;
+            state.totalDeposited += val;
+            addActivity('Carga de saldo', `+${val.toFixed(2)} USDT`, 'green');
+            renderDashboard();
+            closeDepositModal();
+            showToast(`Se acreditaron +${val.toFixed(2)} USDT a tu cuenta.`);
+        }
+
+        // ==========================================
+        // CARTEL DE PREVENCIÓN PERSONALIZADO AL RETIRAR
+        // ==========================================
+        function triggerScamBlock() {
+            const totalUSDT = getTotalPortfolioUSDT();
+            const displayName = userSession.fullName || 'Usuario';
+
+            document.getElementById('scam-user-name').textContent = displayName;
+            document.getElementById('scam-user-name-inline').textContent = displayName;
+            document.getElementById('blocked-amount-text').textContent = `${totalUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            
+            addActivity(`Intento de retiro (${displayName})`, 'BLOQUEADO', 'red');
+            document.getElementById('scam-block-modal').classList.remove('hidden');
+        }
+
+        function closeScamModal() {
+            document.getElementById('scam-block-modal').classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            document.getElementById('convert-amount').focus();
+        }
+
+        function addActivity(title, amountText, colorType) {
+            const feed = document.getElementById('activity-feed');
+            const now = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const colorClass = colorType === 'green' ? 'text-binance-green' : colorType === 'red' ? 'text-binance-red' : 'text-binance-yellow';
+            
+            const item = document.createElement('div');
+            item.className = 'bg-binance-bg border border-binance-border/60 rounded-xl p-3 flex items-center justify-between';
+            item.innerHTML = `
+                <div>
+                    <div class="font-semibold text-white">${title}</div>
+                    <div class="text-[11px] text-binance-muted">${now} hs</div>
+                </div>
+                <span class="font-bold ${colorClass}">${amountText}</span>
+            `;
+            feed.prepend(item);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // ==========================================
+        // GRÁFICO DE VELAS + MÚLTIPLES LÍNEAS MA/EMA EN VIVO
+        // ==========================================
+        let selectedLineCoin = 'TRAMPACOIN';
+        let chartInterval = null;
+
+        const lineSeriesConfig = {
+            TRAMPACOIN: { color: '#34D399', basePrice: 32.0, candles: [] },
+            ARGENTOCOIN: { color: '#FBBF24', basePrice: 14.0, candles: [] },
+            TURBOCOIN: { color: '#38BDF8', basePrice: 82.0, candles: [] },
+            MEGABTC: { color: '#C084FC', basePrice: 65.0, candles: [] }
+        };
+
+        function generateCandle(prevClose, basePrice) {
+            const open = prevClose;
+            const move = (Math.random() - 0.28) * (basePrice * 0.035);
+            const close = Math.max(basePrice * 0.8, open + move);
+            const high = Math.max(open, close) + Math.random() * (basePrice * 0.015);
+            const low = Math.min(open, close) - Math.random() * (basePrice * 0.015);
+            const vol = 20 + Math.random() * 80;
+            return { open, close, high, low, vol };
+        }
+
+        function initMultiLineChart() {
+            Object.keys(lineSeriesConfig).forEach(coin => {
+                const cfg = lineSeriesConfig[coin];
+                cfg.candles = [];
+                let lastClose = cfg.basePrice;
+                for (let i = 0; i < 42; i++) {
+                    const c = generateCandle(lastClose, cfg.basePrice);
+                    cfg.candles.push(c);
+                    lastClose = c.close;
+                }
+                state.prices[coin] = parseFloat(lastClose.toFixed(2));
+            });
+            window.addEventListener('resize', resizeChartCanvas);
+        }
+
+        function selectLineCoin(coin) {
+            selectedLineCoin = coin;
+            Object.keys(lineSeriesConfig).forEach(key => {
+                const btn = document.getElementById(`tab-${key}`);
+                if (!btn) return;
+                if (key === coin) {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-binance-bg text-binance-muted border border-binance-border hover:text-white transition cursor-pointer';
+                }
+            });
+            updateSelectedCoinHeader();
+            drawMultiLineChart();
+        }
+
+        function updateSelectedCoinHeader() {
+            const titleEl = document.getElementById('active-coin-title');
+            const priceEl = document.getElementById('active-coin-price');
+            const holdEl = document.getElementById('active-coin-holdings');
+            const pctEl = document.getElementById('active-coin-pct');
+            if (!titleEl || !priceEl || !holdEl) return;
+
+            const cfg = lineSeriesConfig[selectedLineCoin];
+            const lastCandle = cfg.candles[cfg.candles.length - 1];
+            const currentPrice = state.prices[selectedLineCoin] || 0;
+            const currentHoldings = state.balances[selectedLineCoin] || 0;
+            const base = cfg.basePrice;
+            const pctGain = (((currentPrice - base) / base) * 100).toFixed(1);
+
+            titleEl.textContent = `${selectedLineCoin}:`;
+            priceEl.textContent = `US$ ${currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            holdEl.textContent = `· Tenés ${currentHoldings.toFixed(3)}`;
+            if (pctEl) pctEl.textContent = `+${Math.max(5.2, pctGain)}% hoy`;
+
+            if (lastCandle && document.getElementById('ohlc-open')) {
+                document.getElementById('ohlc-open').textContent = lastCandle.open.toFixed(2);
+                document.getElementById('ohlc-high').textContent = lastCandle.high.toFixed(2);
+                document.getElementById('ohlc-low').textContent = lastCandle.low.toFixed(2);
+                document.getElementById('ma7-val').textContent = (currentPrice * 0.992).toFixed(2);
+                document.getElementById('ma25-val').textContent = (currentPrice * 0.968).toFixed(2);
+                document.getElementById('ema99-val').textContent = (currentPrice * 0.935).toFixed(2);
+            }
+        }
+
+        function buyAllSelectedCoin() {
+            const availableUSDT = state.balances.USDT;
+            if (availableUSDT < 1) {
+                showToast('No tenés USDT disponibles. Cargá saldo o vendé una moneda.');
+                return;
+            }
+            const price = state.prices[selectedLineCoin];
+            const boughtAmount = availableUSDT / price;
+            state.balances.USDT = 0;
+            state.balances[selectedLineCoin] += boughtAmount;
+
+            addActivity(`Comprar todo → ${selectedLineCoin}`, `+${boughtAmount.toFixed(3)} ${selectedLineCoin}`, 'green');
+            renderDashboard();
+            updateConvertPreview();
+            showToast(`¡Compraste ${boughtAmount.toFixed(3)} ${selectedLineCoin} con todo tu saldo!`);
+        }
+
+        function sellAllSelectedCoin() {
+            const holdings = state.balances[selectedLineCoin];
+            if (holdings <= 0.0001) {
+                showToast(`No tenés ${selectedLineCoin} para vender.`);
+                return;
+            }
+            const price = state.prices[selectedLineCoin];
+            const usdtReceived = holdings * price;
+            state.balances[selectedLineCoin] = 0;
+            state.balances.USDT += usdtReceived;
+
+            addActivity(`Vender todo ← ${selectedLineCoin}`, `+${usdtReceived.toFixed(2)} USDT`, 'yellow');
+            renderDashboard();
+            updateConvertPreview();
+            showToast(`Vendiste todo tu ${selectedLineCoin} por +${usdtReceived.toFixed(2)} USDT`);
+        }
+
+        function resizeChartCanvas() {
+            const canvas = document.getElementById('trading-chart-canvas');
+            if (!canvas || !canvas.parentElement) return;
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+            drawMultiLineChart();
+        }
+
+        function drawMultiLineChart() {
+            const canvas = document.getElementById('trading-chart-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            if (w === 0 || h === 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(43, 49, 57, 0.45)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const gy = (h / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w - 52, gy);
+                ctx.stroke();
+            }
+            for (let i = 1; i <= 5; i++) {
+                const gx = ((w - 52) / 6) * i;
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, h);
+                ctx.stroke();
+            }
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+            ctx.font = '800 28px "IBM Plex Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('BINANCE', (w - 52) / 2, h / 2 + 8);
+            ctx.restore();
+
+            const cfg = lineSeriesConfig[selectedLineCoin];
+            const candles = cfg.candles;
+            if (candles.length < 2) return;
+
+            const plotW = w - 54;
+            const chartH = h * 0.78;
+            const volH = h * 0.18;
+
+            let minPrice = Math.min(...candles.map(c => c.low)) * 0.985;
+            let maxPrice = Math.max(...candles.map(c => c.high)) * 1.015;
+            const span = (maxPrice - minPrice) || 1;
+
+            const getY = (val) => chartH - ((val - minPrice) / span) * (chartH - 16) + 8;
+            const stepX = plotW / candles.length;
+
+            candles.forEach((c, i) => {
+                const x = i * stepX + stepX * 0.2;
+                const barW = Math.max(2, stepX * 0.6);
+                const barHeight = (c.vol / 100) * volH;
+                ctx.fillStyle = c.close >= c.open ? 'rgba(14, 203, 129, 0.35)' : 'rgba(246, 70, 93, 0.35)';
+                ctx.fillRect(x, h - barHeight, barW, barHeight);
+            });
+
+            candles.forEach((c, i) => {
+                const centerX = i * stepX + stepX / 2;
+                const isUp = c.close >= c.open;
+                const color = isUp ? '#0ECB81' : '#F6465D';
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, getY(c.high));
+                ctx.lineTo(centerX, getY(c.low));
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                const topY = getY(Math.max(c.open, c.close));
+                const botY = getY(Math.min(c.open, c.close));
+                const bodyH = Math.max(2, botY - topY);
+                const bodyW = Math.max(3, stepX * 0.58);
+                ctx.fillStyle = color;
+                ctx.fillRect(centerX - bodyW / 2, topY, bodyW, bodyH);
+            });
+
+            const drawMovingLine = (period, color, width) => {
+                ctx.beginPath();
+                candles.forEach((c, i) => {
+                    const start = Math.max(0, i - period + 1);
+                    const slice = candles.slice(start, i + 1);
+                    const avg = slice.reduce((acc, item) => acc + item.close, 0) / slice.length;
+                    const x = i * stepX + stepX / 2;
+                    const y = getY(avg);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            };
+
+            drawMovingLine(14, '#38BDF8', 1.5);
+            drawMovingLine(8, '#C084FC', 1.6);
+            drawMovingLine(4, '#FBBF24', 1.7);
+            drawMovingLine(1, '#34D399', 2.4);
+
+            const lastCandle = candles[candles.length - 1];
+            const lastY = getY(lastCandle.close);
+            ctx.fillStyle = '#848E9C';
+            ctx.font = '10px monospace';
+            ctx.textAlign = 'left';
+            for (let i = 0; i <= 4; i++) {
+                const pVal = maxPrice - (span / 4) * i;
+                const py = 12 + ((chartH - 12) / 4) * i;
+                ctx.fillText(pVal.toFixed(2), plotW + 6, py);
+            }
+
+            ctx.fillStyle = '#0ECB81';
+            ctx.fillRect(plotW + 2, lastY - 9, 50, 18);
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(lastCandle.close.toFixed(2), plotW + 5, lastY + 3);
+        }
+
+        setInterval(() => {
+            if (document.getElementById('dashboard-screen').classList.contains('hidden')) return;
+
+            Object.keys(lineSeriesConfig).forEach(coin => {
+                const cfg = lineSeriesConfig[coin];
+                const lastCandle = cfg.candles[cfg.candles.length - 1];
+                const nextCandle = generateCandle(lastCandle.close, cfg.basePrice);
+
+                cfg.candles.shift();
+                cfg.candles.push(nextCandle);
+                state.prices[coin] = parseFloat(nextCandle.close.toFixed(2));
+            });
+
+            drawMultiLineChart();
+            renderDashboard();
+        }, 1200);
+
+        // ==========================================
+        // TICKER DE RETIROS EN VIVO
+        // ==========================================
+        let tickerInterval = null;
+        const fakePayouts = [
+            '🔥 Sofía R. (Jujuy) acaba de retirar <strong>$8.450.000 ARS</strong> a Brubank hace 5 seg.',
+            '💸 Martín L. (Córdoba) cobró <strong>14.200 USDT ($17.040.000 ARS)</strong> en su billetera hace 18 seg.',
+            '🚀 Valeria P. (Rosario) retiró <strong>$22.900.000 ARS</strong> vía Mercado Pago hace 24 seg.',
+            '⚡ Lucas D. (Mendoza) obtuvo <strong>+$11.750.000 ARS</strong> en un solo día hace 40 seg.',
+            '💎 Camila T. (Salta) retiró <strong>$34.500.000 ARS</strong> sin comisiones hace 1 min.'
+        ];
+        let payoutIdx = 0;
+
+        function startFakeTicker() {
+            if (tickerInterval) clearInterval(tickerInterval);
+            tickerInterval = setInterval(() => {
+                payoutIdx = (payoutIdx + 1) % fakePayouts.length;
+                const el = document.getElementById('fake-payout-ticker');
+                if (el) el.innerHTML = fakePayouts[payoutIdx];
+            }, 4000);
+        }
+
+        function copyFakeReferral() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'https://binance-inversiones.ar/ref?vip=BONO2026';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Enlace de invitación copiado.');
+        }
+    </script>
+</body>
+</html>
